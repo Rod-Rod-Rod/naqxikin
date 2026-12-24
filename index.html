@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naqxikin · Transcripción y fotogramas de tu video</title>
+<meta name="description" content="Transcribe tu video o audio y saca sus fotogramas con tiempo, gratis y sin subirlo a internet.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M8 6.5v11l9-5.5-9-5.5z" fill="#fff"/><path d="M3 10v4M5.5 8v8M20.5 9v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>
+      </div>
+      <div>
+        <div class="name">Naqxikin · Transcripción + Fotogramas</div>
+        <div class="by">by <b>RAYDC</b></div>
+      </div>
+    </div>
+    <div class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Se procesa en tu navegador</div>
+  </header>
+
+  <ol class="steps" id="stepper">
+    <li class="active"><span class="n"><span>1</span></span>Archivo</li>
+    <li><span class="n"><span>2</span></span>Ajustes</li>
+    <li><span class="n"><span>3</span></span>Procesando</li>
+    <li><span class="n"><span>4</span></span>Completado</li>
+  </ol>
+
+  <!-- PASO 1 -->
+  <section class="card" id="p1">
+    <h2>Elige tu video o audio</h2>
+    <p class="lead">Cárgalo desde tu equipo. Si está en Google Drive: clic derecho → Descargar.</p>
+
+    <div id="frameWarn" class="note warn hidden" style="margin:0 0 16px"><span><b>Estás viendo esto dentro de una vista previa.</b> Para que la transcripción funcione bien, descarga este archivo y ábrelo con doble clic en Chrome o Edge.</span></div>
+
+    <div id="drop">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.7-7.9A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>
+      <div><strong>Arrastra el archivo aquí</strong> o haz clic para elegirlo</div>
+      <div class="small">MP4, MOV, WebM, MKV, MP3, WAV, M4A…</div>
+      <input id="file" type="file" accept="video/*,audio/*" hidden>
+    </div>
+
+    <div id="filechip" class="filechip hidden">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div>
+      <div class="info"><div class="nm" id="fname"></div><div class="mt" id="fmeta"></div></div>
+      <button class="link" id="btnChange">Cambiar</button>
+    </div>
+    <video id="vid" controls playsinline></video>
+
+    <div id="bigWarn" class="note warn hidden"><span>Este archivo es muy grande (más de 1.5 GB). La transcripción puede fallar por falta de memoria; si pasa, procesa solo los fotogramas.</span></div>
+    <div id="fileErr" class="note err hidden"><span></span></div>
+
+    <div class="row">
+      <span class="grow tip" id="hint1" style="margin:0">Elige un archivo para poder continuar.</span>
+      <button id="btnNext1" class="primary lg" disabled>Continuar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="card hidden" id="p2">
+    <h2>Configura el resultado</h2>
+    <p class="lead">Los valores por defecto están pensados para la mejor calidad. El proceso puede tardar, pero no se cierra solo.</p>
+
+    <div id="note" class="note hidden"><span id="noteText"></span><button id="btnPartial" class="hidden">Ver resultado parcial</button></div>
+
+    <div class="cols" style="margin-top:16px">
+      <div class="panel" id="panelFrames">
+        <div class="phead">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>Fotogramas</div>
+          <label class="switch"><input type="checkbox" id="doFrames" checked><i></i></label>
+        </div>
+        <div class="fields">
+          <label class="f">Uno cada (segundos)<input id="every" type="number" min="0.5" step="0.5" value="2"></label>
+          <label class="f">Fotogramas por hoja
+            <select id="perSheet"><option value="4">4 (más nítidos)</option><option value="6" selected>6 (equilibrado)</option><option value="9">9 (más compactos)</option></select>
+          </label>
+          <label class="f full">Tamaño de cada fotograma
+            <select id="width">
+              <option value="1280">1280 px</option>
+              <option value="1568" selected>1568 px (máx. útil para Claude)</option>
+              <option value="99999">Original del video</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel" id="panelAudio">
+        <div class="phead">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Transcripción</div>
+          <label class="switch"><input type="checkbox" id="doAudio" checked><i></i></label>
+        </div>
+        <div class="quality" id="quality">
+          <label><input type="radio" name="model" value="base"><div><b>Rápida</b><small>Buena para audio claro y una sola voz.</small></div></label>
+          <label><input type="radio" name="model" value="small" checked><div><b>Alta calidad<span class="badge">RECOMENDADA</span></b><small>La mejor relación precisión / tiempo.</small></div></label>
+          <label><input type="radio" name="model" value="medium"><div><b>Máxima calidad</b><small>La más precisa. Es lenta y descarga ~800 MB la primera vez.</small></div></label>
+        </div>
+        <div class="fields">
+          <label class="f full">Idioma del audio
+            <select id="lang">
+              <option value="spanish" selected>Español</option>
+              <option value="english">Inglés</option>
+              <option value="portuguese">Portugués</option>
+              <option value="french">Francés</option>
+              <option value="italian">Italiano</option>
+              <option value="german">Alemán</option>
+              <option value="">Detectar automáticamente</option>
+            </select>
+          </label>
+        </div>
+        <details class="adv">
+          <summary>Opciones avanzadas</summary>
+          <label class="chk"><input type="checkbox" id="useGpu" checked><span>Usar la tarjeta gráfica (GPU) si está disponible. Es mucho más rápido; si falla, se cambia solo a CPU.</span></label>
+        </details>
+      </div>
+    </div>
+
+    <div class="estimate" id="estimate"></div>
+
+    <div class="row">
+      <button id="btnBack2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Atrás</button>
+      <span class="grow"></span>
+      <button id="btnStart" class="primary lg">Procesar video <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="card hidden" id="p3">
+    <div id="procView">
+      <h2>Procesando tu video</h2>
+      <p class="lead" id="procName"></p>
+      <div class="pctrow">
+        <div class="pct" id="pct">0%</div>
+        <div class="times" id="times"></div>
+      </div>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barfill"></div></div>
+      <ul class="tl" id="tl"></ul>
+      <div class="live hidden" id="live"></div>
+      <details class="logd"><summary>Registro de actividad</summary><pre class="log" id="logBox"></pre></details>
+      <div class="row">
+        <button id="btnCancel" class="danger"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancelar</button>
+        <span class="grow tip" style="margin:0;text-align:right">Puedes cambiar de pestaña, pero no la cierres. Si algo falla, se reintenta solo.</span>
+      </div>
+    </div>
+
+    <div id="errView" class="hidden">
+      <h2>No se pudo completar</h2>
+      <p class="lead">Probé todos los métodos disponibles y ninguno funcionó.</p>
+      <div class="errbox">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+        <div><div class="h">¿Qué pasó?</div><div class="m" id="errMsg"></div></div>
+      </div>
+      <div class="tip">Revisa tu conexión a internet (se necesita para descargar el motor de transcripción la primera vez) y abre este archivo directamente en Chrome o Edge.</div>
+      <details class="logd" open><summary>Detalles técnicos</summary><pre class="log" id="errLog"></pre></details>
+      <div class="row">
+        <button id="btnRetry" class="primary lg">Reintentar desde cero</button>
+        <button id="btnErrPartial" class="hidden">Ver resultado parcial</button>
+        <button id="btnErrBack">Volver a ajustes</button>
+        <button id="btnCopyLog">Copiar detalles</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="card hidden" id="p4">
+    <div class="done-head">
+      <div class="chk-big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <div><h2 id="doneTitle">Archivo completado</h2><p id="doneSub">Tu archivo está listo para descargar.</p></div>
+    </div>
+
+    <div class="filecard">
+      <div class="zi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M11 11h2M11 14h2M11 17h2"/></svg></div>
+      <div class="info"><div class="name" id="zipName"></div><div class="meta" id="zipMeta"></div></div>
+      <button id="dlZip" class="primary lg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descargar archivo</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="row" style="margin-top:18px">
+      <button id="dlTxt">Transcripción .txt</button>
+      <button id="dlSrt">Subtítulos .srt</button>
+      <button id="copyTxt">Copiar transcripción</button>
+      <button id="dlSheets">Solo hojas .zip</button>
+    </div>
+    <div class="tip">Para Claude: sube <b>transcripcion.txt</b> y las <b>hojas</b>. Cada hoja agrupa varios fotogramas con su minuto:segundo, así no chocas con el límite de imágenes por mensaje.</div>
+
+    <div id="txtBox" class="hidden"><h3>Transcripción</h3><textarea id="txt" readonly></textarea></div>
+    <div id="sheetBox" class="hidden">
+      <h3>Hojas de fotogramas</h3>
+      <div class="sheets" id="sheets"></div>
+      <details class="more"><summary>Ver fotogramas sueltos</summary><div class="thumbs" id="frames"></div></details>
+    </div>
+
+    <div class="row" style="margin-top:26px">
+      <button id="btnAgain">Cambiar ajustes y repetir</button>
+      <button id="btnNew">Procesar otro video</button>
+    </div>
+  </section>
+
+  <footer>Hecho por <b>RAYDC</b> · El video nunca sale de tu equipo</footer>
+</main>
+<div id="toast"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
