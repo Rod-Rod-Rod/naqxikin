@@ -168,7 +168,7 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 #drop .small { margin-top: 4px; font-size: .82rem; font-family: var(--mono); }
 .filechip {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-top: 14px;
-  border: 1px solid var(--line); border-left: 4px solid var(--sel); border-radius: 7px; background: var(--surface2);
+  border: 1px solid rgba(140, 125, 245, .35); border-radius: 7px; background: var(--sel-soft);
 }
 .filechip .ic { width: 38px; height: 38px; border-radius: 7px; background: var(--sel-soft); color: var(--sel); display: grid; place-items: center; flex: none; }
 .filechip .info { flex: 1; min-width: 0; }
@@ -277,7 +277,7 @@ details.logd summary { cursor: pointer; color: var(--muted); font-size: .84rem; 
 .done-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .done-head .chk-big { width: 46px; height: 46px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; flex: none; border: 1px solid rgba(79, 195, 138, .35); }
 .done-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
-.filecard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 8px; background: var(--surface2); }
+.filecard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border: 1px solid rgba(79, 195, 138, .35); border-radius: 8px; background: var(--ok-soft); }
 .filecard .zi { width: 44px; height: 44px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; flex: none; }
 .filecard .info { flex: 1 1 240px; min-width: 0; }
 .filecard .name { font-weight: 700; word-break: break-all; }
