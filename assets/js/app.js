@@ -44,13 +44,17 @@ function planSegments(audio) {
 async function runEngine(o, post) {
   const SR = 16000;
   const files = {};
+  // Solo cuentan los archivos pesados del modelo (.onnx). Los de configuración pesan casi nada
+  // y, si se cuentan, la barra llega al 98% antes de que empiece la descarga grande.
   const cb = p => {
-    if (p && p.status === 'progress' && p.total) {
-      files[p.file] = { loaded: p.loaded, total: p.total };
-      let l = 0, t = 0;
-      for (const k in files) { l += files[k].loaded; t += files[k].total; }
-      post({ type: 'download', loaded: l, total: t });
-    }
+    if (!p || !p.file || !/\.onnx/.test(p.file)) return;
+    if (p.status === 'initiate' && !files[p.file]) files[p.file] = { loaded: 0, total: 0 };
+    else if (p.status === 'progress' && p.total) files[p.file] = { loaded: p.loaded, total: p.total };
+    else if (p.status === 'done' && files[p.file] && files[p.file].total) files[p.file].loaded = files[p.file].total;
+    else return;
+    let l = 0, t = 0, known = true;
+    for (const k in files) { if (!files[k].total) known = false; l += files[k].loaded; t += files[k].total; }
+    if (known && t) post({ type: 'download', loaded: l, total: t });
   };
   try { if (o.tf.env) o.tf.env.allowLocalModels = false; } catch (e) {}
   const pipeOpts = { progress_callback: cb };
@@ -244,11 +248,12 @@ function buildTimeline() {
   renderProgress();
 }
 
-function setStage(key, frac = 0, msg) {
+function setStage(key, frac = 0, msg, exact = false) {
   const idx = job.plan.indexOf(key);
   if (idx < 0) return;
   job.plan.forEach((k, i) => { if (i < idx) job.p[k] = 1; });
-  job.p[key] = Math.max(job.p[key] || 0, Math.min(1, frac));
+  const f = Math.max(0, Math.min(1, frac));
+  job.p[key] = exact ? f : Math.max(job.p[key] || 0, f);
   job.current = key;
   if (msg) job.msg[key] = msg;
   renderProgress();
@@ -518,7 +523,7 @@ function onEngineMsg(m) {
   if (m.type === 'loading') {
     setStage('model', 0, 'Cargando el motor de transcripción…');
   } else if (m.type === 'download') {
-    setStage('model', m.total ? (m.loaded / m.total) * 0.98 : 0, `Descargando modelo: ${mb(m.loaded)} de ${mb(m.total)}`);
+    setStage('model', m.total ? (m.loaded / m.total) * 0.98 : 0, `Descargando modelo: ${mb(m.loaded)} de ${mb(m.total)}`, true);
   } else if (m.type === 'ready') {
     setStage('model', 1, 'Motor listo');
     setStage('transcribe', job.segDone / Math.max(1, job.segTotal || 1), job.segDone ? 'Reanudando…' : 'Empezando a transcribir…');
