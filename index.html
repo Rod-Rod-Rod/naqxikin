@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naqxikin · Transcripción y fotogramas de tu video</title>
 <meta name="description" content="Transcribe tu video o audio y saca sus fotogramas con tiempo, gratis y sin subirlo a internet.">
+<meta name="theme-color" content="#0b0b0f">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
@@ -13,26 +19,41 @@
 <main>
   <header class="top">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M8 6.5v11l9-5.5-9-5.5z" fill="#fff"/><path d="M3 10v4M5.5 8v8M20.5 9v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>
-      </div>
+      <img class="logo" src="assets/img/logo.svg" alt="" width="38" height="38">
       <div>
-        <div class="name">Naqxikin · Transcripción + Fotogramas</div>
+        <div class="name">Naqxikin</div>
         <div class="by">by <b>RAYDC</b></div>
       </div>
     </div>
-    <div class="privacy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Se procesa en tu navegador</div>
+    <div class="project" aria-live="polite">
+      <span class="proj-label">Proyecto</span>
+      <span class="proj-name" id="projName">Sin título</span>
+      <span class="tc" id="projTc">00:00:00</span>
+    </div>
+    <div class="status">
+      <span class="net" id="net"><i aria-hidden="true"></i><span id="netText">En línea</span></span>
+      <span class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Local · sin nube</span>
+    </div>
   </header>
 
-  <ol class="steps" id="stepper">
-    <li class="active"><span class="n"><span>1</span></span>Archivo</li>
-    <li><span class="n"><span>2</span></span>Ajustes</li>
-    <li><span class="n"><span>3</span></span>Procesando</li>
-    <li><span class="n"><span>4</span></span>Completado</li>
-  </ol>
+  <div class="offline-bar hidden" id="offlineBar" role="status">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 10.7 5M12 20h.01"/></svg>
+    <span><b>Sin conexión.</b> Naqxikin sigue funcionando: los fotogramas siempre, y la transcripción con los motores que ya guardaste.</span>
+  </div>
+
+  <nav class="timeline" aria-label="Pasos">
+    <div class="ruler" aria-hidden="true"></div>
+    <ol class="steps" id="stepper">
+      <li class="active"><span class="n"><span>1</span></span>Importar</li>
+      <li><span class="n"><span>2</span></span>Ajustes</li>
+      <li><span class="n"><span>3</span></span>Render</li>
+      <li><span class="n"><span>4</span></span>Exportar</li>
+    </ol>
+  </nav>
 
   <!-- PASO 1 -->
   <section class="card" id="p1">
+    <div class="ptitle"><span>Medios</span><span>01</span></div>
     <h2>Elige tu video o audio</h2>
     <p class="lead">Cárgalo desde tu equipo. Si está en Google Drive: clic derecho → Descargar.</p>
 
@@ -63,6 +84,7 @@
 
   <!-- PASO 2 -->
   <section class="card hidden" id="p2">
+    <div class="ptitle"><span>Inspector</span><span>02</span></div>
     <h2>Configura el resultado</h2>
     <p class="lead">Los valores por defecto están pensados para la mejor calidad. El proceso puede tardar, pero no se cierra solo.</p>
 
@@ -99,6 +121,10 @@
           <label><input type="radio" name="model" value="small" checked><div><b>Alta calidad<span class="badge">RECOMENDADA</span></b><small>La mejor relación precisión / tiempo.</small></div></label>
           <label><input type="radio" name="model" value="medium"><div><b>Máxima calidad</b><small>La más precisa. Es lenta y descarga ~800 MB la primera vez.</small></div></label>
         </div>
+        <div class="offline-save">
+          <button id="btnSaveModel" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="saveLabel">Guardar para usar sin internet</span></button>
+          <span class="save-state" id="saveState" aria-live="polite"></span>
+        </div>
         <div class="fields">
           <label class="f full">Idioma del audio
             <select id="lang">
@@ -130,6 +156,7 @@
 
   <!-- PASO 3 -->
   <section class="card hidden" id="p3">
+    <div class="ptitle"><span>Render</span><span>03</span></div>
     <div id="procView">
       <h2>Procesando tu video</h2>
       <p class="lead" id="procName"></p>
@@ -167,6 +194,7 @@
 
   <!-- PASO 4 -->
   <section class="card hidden" id="p4">
+    <div class="ptitle"><span>Exportar</span><span>04</span></div>
     <div class="done-head">
       <div class="chk-big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
       <div><h2 id="doneTitle">Archivo completado</h2><p id="doneSub">Tu archivo está listo para descargar.</p></div>
@@ -201,10 +229,11 @@
     </div>
   </section>
 
-  <footer>Hecho por <b>RAYDC</b> · El video nunca sale de tu equipo</footer>
+  <footer>Hecho en Guatemala por <b>RAYDC</b> · Tu video nunca sale de tu equipo</footer>
 </main>
 <div id="toast"></div>
 
 <script src="assets/js/app.js"></script>
+<script src="assets/js/offline.js"></script>
 </body>
 </html>
